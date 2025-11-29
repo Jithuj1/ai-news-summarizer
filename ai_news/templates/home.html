@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI News - Latest Updates</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding: 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .loader.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loader-text {
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .news-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .news-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        .news-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .news-author {
+            font-weight: 500;
+            color: #667eea;
+        }
+
+        .news-date {
+            color: #999;
+        }
+
+        .news-description {
+            color: #555;
+            line-height: 1.7;
+            margin-bottom: 15px;
+            flex-grow: 1;
+        }
+
+        .summarize-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: opacity 0.3s ease;
+            align-self: center;
+            margin-top: auto;
+        }
+
+        .summarize-btn:hover {
+            opacity: 0.9;
+        }
+
+        .summarize-btn:active {
+            transform: scale(0.98);
+        }
+
+        .summarize-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Toast Notification Styles */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            gap: 15px;
+            min-width: 300px;
+            max-width: 400px;
+            animation: slideInRight 0.3s ease, fadeOut 0.3s ease 4.7s;
+            animation-fill-mode: forwards;
+        }
+
+        .toast.active {
+            display: flex;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(400px);
+            }
+        }
+
+        .toast-icon {
+            font-size: 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .toast-message {
+            font-size: 0.9rem;
+            opacity: 0.95;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 768px) {
+            .toast {
+                right: 10px;
+                left: 10px;
+                min-width: auto;
+                max-width: none;
+            }
+
+            @keyframes slideInRight {
+                from {
+                    transform: translateY(-100px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateY(0);
+                    opacity: 1;
+                }
+            }
+
+            @keyframes fadeOut {
+                from {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+                to {
+                    opacity: 0;
+                    transform: translateY(-100px);
+                }
+            }
+        }
+
+        /* Summary Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .summary-modal {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            position: relative;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 2rem;
+            color: #999;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .modal-summary {
+            color: #555;
+            line-height: 1.8;
+            font-size: 1rem;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .modal-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .error-message {
+            background: #ff6b6b;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .error-message.active {
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: white;
+            padding: 60px 20px;
+            display: none;
+        }
+
+        .empty-state.active {
+            display: block;
+        }
+
+        .empty-state h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .news-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📰 AI News</h1>
+            <p>Stay updated with the latest news from around the world</p>
+        </div>
+
+        <div class="loader" id="loader">
+            <div class="spinner"></div>
+            <div class="loader-text">Loading latest news...</div>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="empty-state" id="emptyState">
+            <h2>No news available</h2>
+            <p>Please try again later</p>
+        </div>
+
+        <div class="news-grid" id="newsGrid"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toastNotification">
+        <div class="toast-icon">🤖</div>
+        <div class="toast-content">
+            <div class="toast-title">AI Agent is Working</div>
+            <div class="toast-message">
+                Our AI agent is processing your summarization request. We'll notify you once it's ready!
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Popup Modal -->
+    <div class="modal-overlay" id="summaryModal">
+        <div class="modal-content summary-modal">
+            <button class="modal-close" onclick="closeSummaryModal()">&times;</button>
+            <div class="modal-icon">✨</div>
+            <h3 class="modal-title" id="summaryModalTitle">Summary</h3>
+            <div class="modal-summary" id="summaryModalContent">
+                <!-- Summary content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api/v1/core/live-news/';
+        const loader = document.getElementById('loader');
+        const newsGrid = document.getElementById('newsGrid');
+        const errorMessage = document.getElementById('errorMessage');
+        const emptyState = document.getElementById('emptyState');
+
+        // Format date to readable format
+        function formatDate(dateString) {
+            if (!dateString) return 'Date not available';
+            
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffTime = Math.abs(now - date);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            if (diffDays === 0) {
+                const diffHours = Math.ceil(diffTime / (1000 * 60 * 60));
+                if (diffHours === 0) {
+                    const diffMinutes = Math.ceil(diffTime / (1000 * 60));
+                    return `${diffMinutes} minute${diffMinutes !== 1 ? 's' : ''} ago`;
+                }
+                return `${diffHours} hour${diffHours !== 1 ? 's' : ''} ago`;
+            } else if (diffDays === 1) {
+                return 'Yesterday';
+            } else if (diffDays < 7) {
+                return `${diffDays} days ago`;
+            } else {
+                return date.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+            }
+        }
+
+        // Truncate text to 100 characters
+        function truncateText(text, maxLength = 100) {
+            if (!text) return 'No description available';
+            if (text.length <= maxLength) return text;
+            return text.substring(0, maxLength) + '...';
+        }
+
+        // Create news card HTML
+        function createNewsCard(newsItem, index) {
+            const cardId = `news-${index}`;
+            const descriptionId = `desc-${index}`;
+            const buttonId = `btn-${index}`;
+            const fullDescription = newsItem.description || 'No description available';
+            const truncatedDescription = truncateText(fullDescription, 100);
+            const content = newsItem.content || '';
+
+            return `
+                <div class="news-card" id="${cardId}">
+                    <h2 class="news-title">${escapeHtml(newsItem.title || 'No title')}</h2>
+                    <div class="news-meta">
+                        <span class="news-author">${escapeHtml(newsItem.author || 'Unknown Author')}</span>
+                        <span class="news-date">${formatDate(newsItem.published_at)}</span>
+                    </div>
+                    <div class="news-description" id="${descriptionId}">
+                        ${escapeHtml(truncatedDescription)}
+                    </div>
+                    <button class="summarize-btn" id="${buttonId}" 
+                            data-index="${index}"
+                            data-title="${escapeHtmlAttribute(newsItem.title || '')}"
+                            data-description="${escapeHtmlAttribute(newsItem.description || '')}"
+                            data-content="${escapeHtmlAttribute(content)}"
+                            onclick="handleSummarize(this)">
+                        Summarize
+                    </button>
+                </div>
+            `;
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Escape text for HTML attribute (handles quotes)
+        function escapeHtmlAttribute(text) {
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+
+        // Show error message
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('active');
+            loader.classList.remove('active');
+            newsGrid.innerHTML = '';
+            emptyState.classList.remove('active');
+        }
+
+        // Hide error message
+        function hideError() {
+            errorMessage.classList.remove('active');
+        }
+
+        // Fetch and display news
+        async function fetchNews() {
+            loader.classList.add('active');
+            hideError();
+            emptyState.classList.remove('active');
+            newsGrid.innerHTML = '';
+
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || `HTTP error! status: ${response.status}`);
+                }
+
+                if (!data.success) {
+                    throw new Error('Failed to fetch news. Please try again later.');
+                }
+
+                if (!data.data || !data.data.news || data.data.news.length === 0) {
+                    emptyState.classList.add('active');
+                    loader.classList.remove('active');
+                    return;
+                }
+
+                // Render news cards
+                const newsHTML = data.data.news.map((newsItem, index) => createNewsCard(newsItem, index)).join('');
+                newsGrid.innerHTML = newsHTML;
+
+            } catch (error) {
+                console.error('Error fetching news:', error);
+                showError(`Error: ${error.message}. Please check your connection and try again.`);
+            } finally {
+                loader.classList.remove('active');
+            }
+        }
+
+        // Toast notification functions
+        const toastNotification = document.getElementById('toastNotification');
+        const API_SUMMARIZE_URL = '/api/v1/core/summarize/';
+        let toastTimeout = null;
+
+        // WebSocket connection
+        let newsWebSocket = null;
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const WS_URL = `${protocol}//${window.location.host}/ws/news/`;
+
+        // Summary modal functions
+        const summaryModal = document.getElementById('summaryModal');
+        const summaryModalTitle = document.getElementById('summaryModalTitle');
+        const summaryModalContent = document.getElementById('summaryModalContent');
+
+        function openSummaryModal(title, summary) {
+            summaryModalTitle.textContent = title || 'Summary';
+            summaryModalContent.textContent = summary || 'No summary available.';
+            summaryModal.classList.add('active');
+        }
+
+        function closeSummaryModal() {
+            summaryModal.classList.remove('active');
+        }
+
+        // Close modal when clicking outside
+        summaryModal.addEventListener('click', function(event) {
+            if (event.target === summaryModal) {
+                closeSummaryModal();
+            }
+        });
+
+        // WebSocket connection management
+        function connectWebSocket() {
+            if (newsWebSocket && newsWebSocket.readyState === WebSocket.OPEN) {
+                return; // Already connected
+            }
+
+            try {
+                newsWebSocket = new WebSocket(WS_URL);
+
+                newsWebSocket.onopen = function(event) {
+                    console.log('WebSocket connected');
+                };
+
+                newsWebSocket.onmessage = function(event) {
+                    const data = JSON.parse(event.data);
+                    
+                    if (data.type === 'news_summary') {
+                        if (data.status === 'success' && data.summary) {
+                            // Show summary in popup
+                            openSummaryModal(data.title, data.summary);
+                        } else if (data.status === 'error') {
+                            // Show error message
+                            showError(data.error || 'Failed to generate summary. Please try again.');
+                        }
+                    }
+                };
+
+                newsWebSocket.onerror = function(error) {
+                    console.error('WebSocket error:', error);
+                };
+
+                newsWebSocket.onclose = function(event) {
+                    console.log('WebSocket disconnected');
+                    // Optionally reconnect after a delay
+                    setTimeout(connectWebSocket, 3000);
+                };
+
+            } catch (error) {
+                console.error('Failed to connect WebSocket:', error);
+            }
+        }
+
+        // Initialize WebSocket connection on page load
+        connectWebSocket();
+
+        function showToast() {
+            // Clear any existing timeout
+            if (toastTimeout) {
+                clearTimeout(toastTimeout);
+            }
+
+            // Remove active class first to reset animation
+            toastNotification.classList.remove('active');
+            
+            // Force reflow to restart animation
+            void toastNotification.offsetWidth;
+            
+            // Show toast
+            toastNotification.classList.add('active');
+
+            // Auto-close after 5 seconds
+            toastTimeout = setTimeout(() => {
+                hideToast();
+            }, 5000);
+        }
+
+        function hideToast() {
+            toastNotification.classList.remove('active');
+            if (toastTimeout) {
+                clearTimeout(toastTimeout);
+                toastTimeout = null;
+            }
+        }
+
+        // Handle summarize button click
+        async function handleSummarize(button) {
+            const title = button.getAttribute('data-title');
+            const description = button.getAttribute('data-description');
+            const content = button.getAttribute('data-content') || '';
+
+            // Validate inputs
+            if (!title || !description) {
+                showError('Title and description are required for summarization.');
+                return;
+            }
+
+            // Disable button to prevent multiple clicks
+            button.disabled = true;
+            button.style.opacity = '0.6';
+            button.style.cursor = 'not-allowed';
+
+            try {
+                // Make API call
+                const response = await fetch(API_SUMMARIZE_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        title: title,
+                        description: description,
+                        content: content
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || 'Failed to submit summarization request');
+                }
+
+                if (!data.success) {
+                    throw new Error(data.message || 'Summarization request failed');
+                }
+
+                // Show success toast
+                showToast();
+
+                // Ensure WebSocket is connected
+                if (!newsWebSocket || newsWebSocket.readyState !== WebSocket.OPEN) {
+                    connectWebSocket();
+                }
+
+                // Re-enable button after a short delay
+                setTimeout(() => {
+                    button.disabled = false;
+                    button.style.opacity = '1';
+                    button.style.cursor = 'pointer';
+                }, 1000);
+
+            } catch (error) {
+                console.error('Error submitting summarization request:', error);
+                showError(`Error: ${error.message}. Please try again.`);
+                
+                // Re-enable button on error
+                button.disabled = false;
+                button.style.opacity = '1';
+                button.style.cursor = 'pointer';
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', fetchNews);
+    </script>
+</body>
+</html>
+
